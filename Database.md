@@ -20,8 +20,6 @@ config:
     tertiaryTextColor: '#ffffff'
     lineColor: '#cccccc'
     textColor: '#ffffff'
-    attributeBackgroundColorEven: '#0d1117'
-    attributeBackgroundColorOdd: '#161b22'
     fontFamily: monospace
     fontSize: 13px
 ---
