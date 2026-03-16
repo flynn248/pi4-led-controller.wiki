@@ -1,6 +1,28 @@
 # ER Diagram
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    darkMode: true
+    background: '#000000'
+    mainBkg: '#0d1117'
+    primaryColor: '#007b7b'
+    primaryTextColor: '#ffffff'
+    primaryBorderColor: '#00cccc'
+    secondaryColor: '#0d1117'
+    secondaryTextColor: '#ffffff'
+    tertiaryColor: '#0d1117'
+    tertiaryTextColor: '#ffffff'
+    lineColor: '#cccccc'
+    textColor: '#ffffff'
+    attributeBackgroundColorEven: '#0d1117'
+    attributeBackgroundColorOdd: '#161b22'
+    fontFamily: monospace
+    fontSize: 13px
+---
+
 erDiagram
   users {
     serial      id            PK
@@ -126,4 +148,3 @@ erDiagram
   device       ||--o{ active_state            : "last set by"
 ```
 
-![LED-ERDiagram](https://github.com/user-attachments/assets/9b2485ec-7ee6-412e-bc29-b565617287b9)
