@@ -1,3 +1,6 @@
+# Design
+Using PostgreSQL
+
 # ER Diagram
 
 ```mermaid
@@ -147,4 +150,3 @@ erDiagram
   scene        |o--o{ active_state            : "active on"
   device       ||--o{ active_state            : "last set by"
 ```
-
