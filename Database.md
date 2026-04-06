@@ -26,30 +26,45 @@ config:
 
 erDiagram
   users {
-    serial      id            PK
+    uuid       id            PK
+    varchar     first_name
+    varchar     last_name
     varchar     username
     varchar     email
     text        password_hash
-    timestamptz created_at
-    timestamptz updated_at
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
+  }
+  tenant {
+    uuid       id         PK
+    varchar     name
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
+  }
+  tenant_user {
+    uuid         tenant_id  PK,FK
+    uuid         user_id    PK,FK
+    timestamptz  created_at_utc 
   }
   device {
-    serial      id           PK
-    int         user_id      FK
-    varchar     hostname
-    text        description
+    uuid       id           PK
+    uuid         tenant_id    FK
+    varchar     name
+    inet     ip_address
+    varchar        description
+    varchar     serial_number
     timestamptz last_seen_at
-    timestamptz created_at
-    timestamptz updated_at
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
   }
-  strip_type {
+  led_strip_type {
     serial  id   PK
     varchar name
   }
-  strip {
-    serial      id             PK
-    int         user_id        FK
-    int         device_id      FK
+  led_strip {
+    uuid       id             PK
+    uuid         tenant_id      FK
+    uuid         device_id      FK
     int         strip_type_id  FK
     varchar     name
     smallint    gpio_pin
@@ -60,49 +75,56 @@ erDiagram
     bool        invert
     smallint    voltage
     int         max_current_ma
-    timestamptz created_at
-    timestamptz updated_at
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
   }
   scene {
-    serial      id          PK
-    int         user_id     FK
+    uuid       id          PK
+    uuid         tenant_id   FK
     varchar     name
     text        description
-    timestamptz created_at
-    timestamptz updated_at
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
   }
   effect_type {
-    serial      id             PK
-    int         user_id        FK
+    uuid       id             PK
+    uuid         tenant_id      FK
     varchar     name
     text        description
     bool        is_builtin
     bool        is_implemented
-    timestamptz created_at
-    timestamptz updated_at
+    int         schema_version
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
   }
   effect_parameter_schema {
-    serial  id             PK
-    int     effect_type_id FK
+    uuid  id             PK
+    uuid     effect_type_id FK
     varchar key
     varchar data_type
-    bool    required
+    bool    is_required
     numeric min_value
     numeric max_value
     jsonb   allowed_values
     text    description
   }
+  parameter_data_type{
+    serial  id
+    varchar name
+    varchar description
+  }
   effect {
-    serial      id             PK
-    int         scene_id       FK
-    int         strip_id       FK
-    int         effect_type_id FK
+    uuid       id                       PK
+    uuid         scene_id                 FK
+    uuid         led_strip_id                 FK
+    uuid         effect_type_id           FK
     jsonb       parameters
-    timestamptz created_at
-    timestamptz updated_at
+    int         parameter_schema_version
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
   }
   led_state {
-    int      effect_id  FK
+    uuid      effect_id  FK
     smallint led_index
     smallint red
     smallint green
@@ -110,41 +132,44 @@ erDiagram
     smallint white
   }
   schedule {
-    serial      id              PK
-    int         user_id         FK
-    int         scene_id        FK
+    uuid       id              PK
+    uuid         tenant_id       FK
+    uuid         scene_id        FK
     varchar     label
     varchar     schedule_type
     timestamptz run_at
     varchar     cron_expression
-    bool        is_active
-    timestamptz created_at
-    timestamptz updated_at
+    bool        is_enabled
+    timestamptz created_at_utc
+    timestamptz modified_at_utc
   }
   active_state {
-    int         strip_id     FK
-    int         user_id      FK
-    int         device_id    FK
-    int         scene_id     FK
+    uuid         led_strip_id PK,FK
+    uuid         tenant_id    FK    
+    uuid         device_id    FK
+    uuid         scene_id     FK
     varchar     source
     timestamptz activated_at
   }
 
-  users        ||--o{ device                  : "owns"
-  users        ||--o{ strip                   : "owns"
-  users        ||--o{ scene                   : "owns"
-  users        ||--o{ schedule                : "owns"
-  users        ||--o{ active_state            : "owns"
-  users        |o--o{ effect_type             : "defines"
-  device       ||--o{ strip                   : "has"
-  strip_type   ||--o{ strip                   : "defines"
-  strip        ||--o{ effect                  : "used in"
+  users        ||--o{ tenant_user             : "has"
+  tenant       ||--o{ tenant_user             : "has"
+  tenant       ||--o{ device                  : "owns"
+  tenant       ||--o{ led_strip                   : "owns"
+  tenant       ||--o{ scene                   : "owns"
+  tenant       ||--o{ schedule                : "owns"
+  tenant       ||--o{ active_state            : "owns"
+  tenant       |o--o{ effect_type             : "defines"
+  device       ||--o{ led_strip                   : "has"
+  led_strip_type   ||--o{ led_strip                   : "defines"
+  led_strip        ||--o{ effect                  : "used in"
   scene        ||--o{ effect                  : "composed of"
   effect_type  ||--o{ effect                  : "typed as"
   effect_type  ||--o{ effect_parameter_schema : "defines"
+  parameter_data_type ||--o{ effect_parameter_schema : "defines"
   effect       ||--o{ led_state               : "has"
   scene        ||--o{ schedule                : "triggered by"
-  strip        ||--|| active_state            : "current state"
+  led_strip        ||--|| active_state            : "current state"
   scene        |o--o{ active_state            : "active on"
   device       ||--o{ active_state            : "last set by"
 ```
