@@ -100,8 +100,9 @@ erDiagram
   effect_parameter_schema {
     uuid  id             PK
     uuid     effect_type_id FK
+    uuid  parent_id FK "NULLABLE"
     varchar key
-    varchar data_type
+    int parameter_data_type_id FK
     bool    is_required
     numeric min_value
     numeric max_value
@@ -167,6 +168,7 @@ erDiagram
   effect_type  ||--o{ effect                  : "typed as"
   effect_type  ||--o{ effect_parameter_schema : "defines"
   parameter_data_type ||--o{ effect_parameter_schema : "defines"
+  effect_parameter_schema ||--o{ effect_parameter_schema : "d"
   effect       ||--o{ led_state               : "has"
   scene        ||--o{ schedule                : "triggered by"
   led_strip        ||--|| active_state            : "current state"
